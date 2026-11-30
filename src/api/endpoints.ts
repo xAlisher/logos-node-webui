@@ -6,6 +6,7 @@
 // bodies. See docs/spec/api-map.md for the contract and real payloads.
 
 import { api, API_BASE, buildQuery } from "./client";
+import { normalizeTimeInfo } from "./timeInfo";
 import type {
   Block,
   BlockEvent,
@@ -44,6 +45,7 @@ import type {
   SignResponse,
   SignZkRequestBody,
   TimeInfo,
+  RawTimeInfo,
   Transaction,
   TxHash,
   TxHashResponse,
@@ -75,7 +77,8 @@ export const getCryptarchiaInfo = (query?: CryptarchiaInfoQuery) =>
   );
 
 /** 4. `GET /time/info` */
-export const getTimeInfo = () => api.get<TimeInfo>("/time/info");
+export const getTimeInfo = (): Promise<TimeInfo> =>
+  api.get<RawTimeInfo>("/time/info").then(normalizeTimeInfo);
 
 /** 5. `GET /network/info` */
 export const getNetworkInfo = () => api.get<NetworkInfo>("/network/info");

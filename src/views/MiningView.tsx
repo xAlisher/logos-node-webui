@@ -15,6 +15,7 @@
 // Spec: docs/spec/ui-inventory.md §5, docs/spec/api-map.md (MiningView row),
 // docs/spec/parity-checklist.json view "Mining".
 
+import { slotToMs } from "../api/timeInfo";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import {
@@ -362,7 +363,8 @@ export function MiningView({
 
   const slotDate = (slot?: number): string => {
     if (slot === undefined || !time) return "";
-    const ms = time.genesis_time_unix_ms + slot * time.slot_duration_ms;
+    const ms = slotToMs(time, slot);
+    if (!Number.isFinite(ms)) return "";
     return new Date(ms).toLocaleString("en-US");
   };
 

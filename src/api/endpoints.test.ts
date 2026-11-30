@@ -19,14 +19,23 @@ function calledInit(f: ReturnType<typeof mockFetch>) {
 // READ endpoints (GET) — zero-arg, path + parsed shape
 // ---------------------------------------------------------------------------
 
-const GET_READS: Array<{ name: string; call: () => Promise<unknown>; path: string; sample: unknown }> = [
+const GET_READS: Array<{ name: string; call: () => Promise<unknown>; path: string; sample: unknown; expected?: unknown }> = [
   { name: "getVersion", call: () => ep.getVersion(), path: "/api/version",
     sample: { version: "0.3.0", commit: "926cd84", tag: "0.3.0", target: "x86_64-unknown-linux-gnu", profile: "release", rustc: "rustc 1.98.1" } },
   { name: "getChainId", call: () => ep.getChainId(), path: "/api/chain/id", sample: { chain_id: "0.3.0" } },
   { name: "getCryptarchiaInfo", call: () => ep.getCryptarchiaInfo(), path: "/api/cryptarchia/info",
     sample: { cryptarchia_info: { lib: "ac13", lib_slot: 173060, tip: "1393", slot: 176809, height: 5333, state: "Online" }, phase: "Following" } },
   { name: "getTimeInfo", call: () => ep.getTimeInfo(), path: "/api/time/info",
-    sample: { slot_duration_ms: 1000, genesis_time_unix_ms: 1790758800000, current_slot: 176848, current_epoch: 4, slots_per_epoch: 36000 } },
+    sample: { slot_duration_ms: 1000, genesis_time_unix_ms: 1790758800000, current_slot: 176848, current_epoch: 4, slots_per_epoch: 36000 },
+    // getTimeInfo normalizes (src/api/timeInfo.ts): the 0.3.x fields pass through, plus `eras`.
+    expected: { slot_duration_ms: 1000, genesis_time_unix_ms: 1790758800000, current_slot: 176848, current_epoch: 4, slots_per_epoch: 36000,
+      eras: [{ startEpoch: 0, slotDurationMs: 1000, slotsPerEpoch: 36000, startSlot: 0, startOffsetMs: 0 }] } },
+  { name: "getTimeInfo (0.4.0 shape)", call: () => ep.getTimeInfo(), path: "/api/time/info",
+    sample: { genesis_time: "2026-10-09T14:30:00Z", current_slot: 4512955, current_epoch: 15,
+      era_timings: { "0": { slot_duration_ms: 1000, slots_per_epoch: 300000 }, "17": { slot_duration_ms: 1000, slots_per_epoch: 300000 } } },
+    expected: { genesis_time_unix_ms: Date.UTC(2026, 9, 9, 14, 30), current_slot: 4512955, current_epoch: 15, slot_duration_ms: 1000, slots_per_epoch: 300000,
+      eras: [{ startEpoch: 0, slotDurationMs: 1000, slotsPerEpoch: 300000, startSlot: 0, startOffsetMs: 0 },
+             { startEpoch: 17, slotDurationMs: 1000, slotsPerEpoch: 300000, startSlot: 5100000, startOffsetMs: 5100000000 }] } },
   { name: "getNetworkInfo", call: () => ep.getNetworkInfo(), path: "/api/network/info",
     sample: { listen_addresses: ["/ip4/127.0.0.1/udp/3000/quic-v1"], peer_id: "12D3KooWJNS", connected_peers: ["12D3KooWBgZ"] } },
   { name: "getBlendInfo", call: () => ep.getBlendInfo(), path: "/api/blend/info",
@@ -59,7 +68,7 @@ describe("GET reads (zero-arg): path + parsed shape", () => {
       const out = await r.call();
       expect(calledUrl(f)).toBe(r.path);
       expect(calledInit(f).method).toBeUndefined();
-      expect(out).toEqual(r.sample);
+      expect(out).toEqual(r.expected ?? r.sample);
     });
   }
 });

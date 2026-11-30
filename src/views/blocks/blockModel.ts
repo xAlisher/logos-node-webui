@@ -11,6 +11,7 @@
 // its raw JSON (the "Unparsed block" fallback), rather than throwing.
 
 import type { TimeInfo } from "../../api/types";
+import { slotToEpoch as slotToEpochAcrossEras, slotToMs as slotToMsAcrossEras } from "../../api/timeInfo";
 
 /** One flattened block row — the union of every role a delegate / result card reads. */
 export interface BlockRow {
@@ -56,7 +57,7 @@ export function pretty(s: string): string {
 
 /**
  * Timestamp for a slot, derived from `/time/info` the way the node does:
- * `genesis_time_unix_ms + slot * slot_duration_ms`. Formatted as a stable
+ * genesis + the slot's offset across eras (`slotToMs`). Formatted as a stable
  * `YYYY-MM-DD HH:MM:SS` UTC string (locale-independent, so tests don't flake).
  * Returns "" when the slot or time basis is unknown.
  */
@@ -64,7 +65,7 @@ export function formatTimestamp(slot: string, time?: TimeInfo | null): string {
   if (!time || slot === "") return "";
   const n = Number(slot);
   if (!Number.isFinite(n)) return "";
-  const ms = time.genesis_time_unix_ms + n * time.slot_duration_ms;
+  const ms = slotToMsAcrossEras(time, n);
   const d = new Date(ms);
   if (Number.isNaN(d.getTime())) return "";
   const p = (x: number, w = 2) => String(x).padStart(w, "0");
@@ -145,10 +146,8 @@ export function parseBlock(raw: unknown, time?: TimeInfo | null): BlockRow {
 }
 
 function slotToEpoch(slot: string, time?: TimeInfo | null): number {
-  if (!time || slot === "" || !time.slots_per_epoch) return -1;
-  const n = Number(slot);
-  if (!Number.isFinite(n)) return -1;
-  return Math.floor(n / time.slots_per_epoch);
+  if (!time || slot === "") return -1;
+  return slotToEpochAcrossEras(time, Number(slot));
 }
 
 function emptyRow(rawJson: string): BlockRow {

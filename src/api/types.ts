@@ -86,14 +86,48 @@ export interface CryptarchiaInfoQuery {
   to?: HeaderId;
 }
 
-/** `GET /time/info` */
+/**
+ * `GET /time/info`, normalized by `normalizeTimeInfo` (src/api/timeInfo.ts) from the
+ * 0.3.x or 0.4.0 wire shape. The flat fields describe the current era; use
+ * `slotToMs` / `slotToEpoch` for slot maths, which account for every era.
+ */
 export interface TimeInfo {
   slot_duration_ms: number;
   genesis_time_unix_ms: number;
   current_slot: number;
   current_epoch: number;
   slots_per_epoch: number;
+  /** Eras in order (0.4.0+); absent on hand-built objects, synthesized from the flat fields. */
+  eras?: Era[];
 }
+
+/** One era of the chain's time schedule. */
+export interface Era {
+  /** Epoch the era starts at. */
+  startEpoch: number;
+  slotDurationMs: number;
+  slotsPerEpoch: number;
+  /** First slot of the era. */
+  startSlot: number;
+  /** Ms from genesis to the start of `startSlot`. */
+  startOffsetMs: number;
+}
+
+/** `/time/info` as the node sends it: 0.3.x flat fields or 0.4.0 `genesis_time` + `era_timings`. */
+export type RawTimeInfo =
+  | {
+      slot_duration_ms: number;
+      genesis_time_unix_ms: number;
+      current_slot: number;
+      current_epoch: number;
+      slots_per_epoch?: number;
+    }
+  | {
+      genesis_time: string;
+      current_slot: number;
+      current_epoch: number;
+      era_timings: Record<string, { slot_duration_ms: number; slots_per_epoch: number }>;
+    };
 
 /** `GET /network/info` */
 export interface NetworkInfo {

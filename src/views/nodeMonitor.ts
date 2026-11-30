@@ -221,9 +221,9 @@ export function useNodeMonitor(options: MonitorOptions = {}): DashboardModel {
         // Time info → epoch + genesis.
         if (time.status === "fulfilled") {
           next.epoch = String(time.value.current_epoch);
-          next.genesisUnixMs = time.value.genesis_time_unix_ms;
-          next.genesisPending =
-            connected && !next.synced && time.value.genesis_time_unix_ms > now;
+          const g = time.value.genesis_time_unix_ms;
+          next.genesisUnixMs = Number.isFinite(g) ? g : 0;
+          next.genesisPending = connected && !next.synced && Number.isFinite(g) && g > now;
         }
 
         // Network info → peers + peer id.
