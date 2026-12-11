@@ -68,6 +68,36 @@ describe("GET reads (zero-arg): path + parsed shape", () => {
 // READ endpoints with path params / query strings
 // ---------------------------------------------------------------------------
 
+describe("getTimeInfo across node releases", () => {
+  // Node 0.4 sends the genesis as an RFC 3339 string and the slot timing per era
+  // (keyed by the era's first epoch) instead of genesis_time_unix_ms,
+  // slot_duration_ms and slots_per_epoch. The UI keeps reading the 0.3 fields.
+  test("a node 0.4.2 answer is read into the 0.3 fields", async () => {
+    mockFetch({
+      genesis_time: "2026-10-09T14:30:00Z", current_slot: 5473190, current_epoch: 18,
+      era_timings: { "0": { slot_duration_ms: 1000, slots_per_epoch: 300000 },
+                     "17": { slot_duration_ms: 2000, slots_per_epoch: 150000 } },
+    });
+    const t = await ep.getTimeInfo();
+    expect(t.genesis_time_unix_ms).toBe(1791556200000);
+    expect(t.current_slot).toBe(5473190);
+    expect(t.current_epoch).toBe(18);
+    expect(t.slot_duration_ms).toBe(2000);
+    expect(t.slots_per_epoch).toBe(150000);
+  });
+
+  test("the era in force is the latest one that has started", async () => {
+    mockFetch({
+      genesis_time: "2026-10-09T14:30:00Z", current_slot: 10, current_epoch: 5,
+      era_timings: { "0": { slot_duration_ms: 1000, slots_per_epoch: 300000 },
+                     "17": { slot_duration_ms: 2000, slots_per_epoch: 150000 } },
+    });
+    const t = await ep.getTimeInfo();
+    expect(t.slot_duration_ms).toBe(1000);
+    expect(t.slots_per_epoch).toBe(300000);
+  });
+});
+
 describe("GET reads with params/queries", () => {
   test("getCryptarchiaInfo appends from/to query", async () => {
     const f = mockFetch({ cryptarchia_info: {}, phase: "Following" });

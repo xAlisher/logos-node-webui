@@ -75,7 +75,34 @@ export const getCryptarchiaInfo = (query?: CryptarchiaInfoQuery) =>
   );
 
 /** 4. `GET /time/info` */
-export const getTimeInfo = () => api.get<TimeInfo>("/time/info");
+export const getTimeInfo = () =>
+  api.get<TimeInfo | TimeInfoV04>("/time/info").then(normalizeTimeInfo);
+
+/** `GET /time/info` as node 0.4 sends it: the genesis in RFC 3339 and the slot
+ *  timing per era, keyed by the epoch each era starts at. */
+interface TimeInfoV04 {
+  genesis_time: string;
+  current_slot: number;
+  current_epoch: number;
+  era_timings: Record<string, { slot_duration_ms: number; slots_per_epoch: number }>;
+}
+
+/** Reads a node 0.4 answer into the 0.3 fields the UI uses, taking the timing of
+ *  the latest era that has started. A 0.3 answer passes through unchanged. */
+function normalizeTimeInfo(t: TimeInfo | TimeInfoV04): TimeInfo {
+  if (!("era_timings" in t) || "genesis_time_unix_ms" in t) return t as TimeInfo;
+  const eras = Object.entries(t.era_timings)
+    .map(([epoch, timing]) => ({ epoch: Number(epoch), timing }))
+    .sort((a, b) => a.epoch - b.epoch);
+  const era = eras.filter((e) => e.epoch <= t.current_epoch).pop() ?? eras[0];
+  return {
+    genesis_time_unix_ms: Date.parse(t.genesis_time),
+    current_slot: t.current_slot,
+    current_epoch: t.current_epoch,
+    slot_duration_ms: era?.timing.slot_duration_ms ?? 1000,
+    slots_per_epoch: era?.timing.slots_per_epoch ?? 0,
+  };
+}
 
 /** 5. `GET /network/info` */
 export const getNetworkInfo = () => api.get<NetworkInfo>("/network/info");
