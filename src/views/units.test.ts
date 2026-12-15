@@ -11,9 +11,9 @@ import {
 } from "./units";
 
 test("format groups integer digits and trims the fraction", () => {
-  expect(format("1500000000")).toBe("1.5 LGO");
-  expect(format("1234567890000")).toBe("1,234.56789 LGO");
-  expect(format("1")).toBe("0.000000001 LGO"); // never rounds a lepta to 0
+  expect(format("1500000000")).toBe("1.5 TestToken");
+  expect(format("1234567890000")).toBe("1,234.56789 TestToken");
+  expect(format("1")).toBe("0.000000001 TestToken"); // never rounds a lepta to 0
   expect(format("abc")).toBe("");
 });
 

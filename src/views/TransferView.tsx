@@ -1,6 +1,6 @@
 // Transfer panel (embedded in WalletView) — send funds between keys. Faithful
 // replica of the official `TransferView.qml`: From combo (rich account summary),
-// To hex field, Amount (LGO) field with the locale-aware numeric grammar, an
+// To hex field, Amount (SYMBOL) field with the locale-aware numeric grammar, an
 // "Available: X" hint, the "More than this account holds." over-balance error,
 // a Send button gated on node+from+to+amount+not-over, and the result notice.
 //
@@ -18,7 +18,7 @@ import { TextField } from "../ds/TextField";
 import { Toast } from "../ds/Toast";
 import { NodeOffNotice, type NoticeSeverity } from "../shell/NodeOffNotice";
 import { registerParity } from "../test/parity";
-import { canonical, compareLepta, format, isAmountInput, normalizeInput, toLepta } from "./units";
+import { SYMBOL, canonical, compareLepta, format, isAmountInput, normalizeInput, toLepta } from "./units";
 import type { WalletAccount } from "./WalletView";
 
 // parity-checklist.json "view": "Transfer".
@@ -117,7 +117,7 @@ export function TransferView({
         />
 
         <div className="wallet-transfer__amount-head">
-          <span className="wallet-field__label">Amount (LGO)</span>
+          <span className="wallet-field__label">Amount ({SYMBOL})</span>
           {availableHint && (
             <span className="wallet-transfer__available" data-testid="transfer-available-hint">
               Available: {availableHint}
@@ -129,7 +129,7 @@ export function TransferView({
           inputMode="decimal"
           value={amount}
           onChange={(e) => onAmountChange(e.target.value)}
-          aria-label="Amount (LGO)"
+          aria-label={`Amount (${SYMBOL})`}
           data-testid="transfer-amount-field"
         />
         {overBalance && (

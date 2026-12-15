@@ -3,16 +3,16 @@
 // One LOGOS is 10^9 lepta and the node deals only in lepta. A lepta figure runs
 // past 2^53 (the faucet note is u64::MAX), where `Number` starts losing digits,
 // so every conversion/comparison here is done on DIGIT STRINGS — exact at any
-// width. The UI shows LOGOS ("LGO") only; lepta is a wire detail.
+// width. The UI shows the token (SYMBOL, "TestToken" as in upstream Units.js since 2026-10-09) only; lepta is a wire detail.
 //
-//   format("1500000000")       → "1.5 LGO"
+//   format("1500000000")       → "1.5 TestToken"
 //   formatPlain("1500000000")  → "1.5"
 //   canonical("1500000000")    → "1.5"     (ungrouped, '.' — what copy hands over)
 //   toLepta("1.5")             → "1500000000"
 //   normalizeInput("1,234.5")  → "1234.5"  (grouped display text → canonical)
 
 export const DECIMALS = 9;
-export const SYMBOL = "LGO";
+export const SYMBOL = "TestToken";
 
 /** Grouping/decimal marks. The web replica is single-locale (en-style). */
 const GROUP_SEP = ",";
@@ -163,8 +163,8 @@ export function isAmountInput(text: string): boolean {
 }
 
 // ---- Compact (short-form) LOGOS -------------------------------------------
-// For a headline figure that has to fit a tile: "16.6 LGO", "1.23K LGO",
-// "18.45B LGO". A port of Units.js `compact()`. Rounds half-up on the digit
+// For a headline figure that has to fit a tile: "16.6 TestToken", "1.23K TestToken",
+// "18.45B TestToken". A port of Units.js `compact()`. Rounds half-up on the digit
 // strings (never Number, which loses u64s); trailing zeros are trimmed.
 
 const UNITS: ReadonlyArray<[number, string]> = [

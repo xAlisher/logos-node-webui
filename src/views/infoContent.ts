@@ -5,6 +5,8 @@
 // hides any section whose field is empty/absent. Text is transcribed verbatim from the
 // official file — the authoritative per-tile content ("29 topics").
 
+import { SYMBOL } from "./units";
+
 export interface InfoState {
   label: string;
   meaning: string;
@@ -165,11 +167,11 @@ export const mining: InfoTopicContent = {
     {
       label: "Value",
       meaning:
-        "Total claimed in LGO, before fees, with the tickets " +
+        `Total claimed in ${SYMBOL}, before fees, with the tickets ` +
         "claimed and still waiting beneath it.",
     },
     {
-      label: "0 LGO with tickets waiting",
+      label: `0 ${SYMBOL} with tickets waiting`,
       meaning:
         "Tickets are being mined but nothing is being redeemed. " +
         "Auto-claim may have stopped — it does that on its own " +
@@ -177,7 +179,7 @@ export const mining: InfoTopicContent = {
         "tab says more.",
     },
     {
-      label: "0 LGO",
+      label: `0 ${SYMBOL}`,
       meaning:
         "Nothing claimed yet on this chain. Normal on a node that " +
         "has not mined, or has only just started.",
@@ -552,7 +554,7 @@ export const stake: InfoTopicContent = {
     "line beneath then reports how many notes and keys it is spread " +
     "across instead.",
   states: [
-    { label: "Amount", meaning: "The staked value in LGO, grouped for reading." },
+    { label: "Amount", meaning: `The staked value in ${SYMBOL}, grouped for reading.` },
     {
       label: "Address · N notes",
       meaning:
@@ -611,7 +613,7 @@ export const earned: InfoTopicContent = {
     {
       label: "Amount",
       meaning:
-        "Total claimed in LGO, before fees, with the number of " +
+        `Total claimed in ${SYMBOL}, before fees, with the number of ` +
         "vouchers it took beneath.",
     },
     {

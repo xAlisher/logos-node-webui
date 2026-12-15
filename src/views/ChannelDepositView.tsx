@@ -20,7 +20,7 @@ import { TextField } from "../ds/TextField";
 import { Toast } from "../ds/Toast";
 import { NodeOffNotice, type NoticeSeverity } from "../shell/NodeOffNotice";
 import { registerParity } from "../test/parity";
-import { BASE58, HEX64, format, isAmountInput, normalizeInput, sumLepta } from "./units";
+import { BASE58, HEX64, SYMBOL, format, isAmountInput, normalizeInput, sumLepta } from "./units";
 import type { WalletAccount } from "./WalletView";
 
 // parity-checklist.json "view": "Channel Deposit".
@@ -230,7 +230,7 @@ export function ChannelDepositView({
     { k: "Total amount", v: format(selectedTotal) },
     { k: "Change public key", v: changeKey.trim() },
     { k: "Funding public keys", v: fundingKeys.map((f) => f.publicKey).join("\n") },
-    { k: "Max tx fee", v: maxFee.trim() ? `${normalizeInput(maxFee.trim())} LGO` : "" },
+    { k: "Max tx fee", v: maxFee.trim() ? `${normalizeInput(maxFee.trim())} ${SYMBOL}` : "" },
     { k: "Metadata (base58)", v: metadata.trim() || "(none)" },
     { k: "Optional tip hex", v: tip.trim() || "(current tip)" },
   ];
@@ -391,7 +391,7 @@ export function ChannelDepositView({
 
             <label className="wallet-field__label">Max tx fee</label>
             <TextField
-              placeholder="Maximum transaction fee (LGO)"
+              placeholder={`Maximum transaction fee (${SYMBOL})`}
               value={maxFee}
               inputMode="decimal"
               onChange={(e) => {

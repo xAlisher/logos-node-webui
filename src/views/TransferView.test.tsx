@@ -11,7 +11,7 @@ const ACC: WalletAccount = {
   address: FROM,
   name: "Acct A",
   roleLabel: "key",
-  balance: "5000000000", // 5 LGO
+  balance: "5000000000", // 5 TestToken
   notes: {},
 };
 

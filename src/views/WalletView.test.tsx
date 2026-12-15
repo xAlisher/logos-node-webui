@@ -74,7 +74,7 @@ test("accounts are built from pow targets + per-key balance", async () => {
   renderWallet();
   const list = await screen.findByTestId("accounts-list");
   expect(list).toHaveTextContent(A);
-  expect(list.textContent).toMatch(/5\s*LGO/);
+  expect(list.textContent).toMatch(/5\s*TestToken/);
   expect(getWalletBalance).toHaveBeenCalledWith(A);
 });
 
