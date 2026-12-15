@@ -225,16 +225,16 @@ describe("metric tiles", () => {
   test("Stake: formatted total + single-address caption and copy", () => {
     renderModel({ ...ONLINE, stakeTotal: "1500000000", stakeNoteCount: 2, stakeAddresses: ["abcdef1234567890wxyz"] });
     const tile = screen.getByTestId("tile-stake");
-    expect(within(tile).getByText("1.5 LGO")).toBeInTheDocument();
+    expect(within(tile).getByText("1.5 TestToken")).toBeInTheDocument();
     expect(within(tile).getByText(/2 notes/)).toBeInTheDocument();
     expect(within(tile).getByText(/abcdef…wxyz/)).toBeInTheDocument();
     expect(within(tile).getByRole("button", { name: /Copy Stake/ })).toBeInTheDocument();
   });
 
-  test("Stake: reported zero shows '0 LGO' + 'Nothing has aged yet'", () => {
+  test("Stake: reported zero shows '0 TestToken' + 'Nothing has aged yet'", () => {
     renderModel({ ...ONLINE, stakeTotal: "0", stakeNoteCount: 0 });
     const tile = screen.getByTestId("tile-stake");
-    expect(within(tile).getByText("0 LGO")).toBeInTheDocument();
+    expect(within(tile).getByText("0 TestToken")).toBeInTheDocument();
     expect(within(tile).getByText("Nothing has aged yet")).toBeInTheDocument();
   });
 
@@ -246,7 +246,7 @@ describe("metric tiles", () => {
   test("Earned: total + voucher-count caption", () => {
     renderModel({ ...ONLINE, earnedTotal: "2000000000", earnedClaimCount: 3 });
     const tile = screen.getByTestId("tile-earned");
-    expect(within(tile).getByText("2 LGO")).toBeInTheDocument();
+    expect(within(tile).getByText("2 TestToken")).toBeInTheDocument();
     expect(within(tile).getByText("3 vouchers")).toBeInTheDocument();
   });
 
@@ -273,7 +273,7 @@ describe("metric tiles", () => {
     renderModel({ ...ONLINE, voucherCount: 3, voucherTotalClaimable: "3000000000" });
     const tile = screen.getByTestId("tile-ready-to-claim");
     expect(within(tile).getByText("3")).toBeInTheDocument();
-    expect(within(tile).getByText("≈3 LGO before fees")).toBeInTheDocument();
+    expect(within(tile).getByText("≈3 TestToken before fees")).toBeInTheDocument();
   });
 
   test("Ready to Claim: dash before the wallet reports", () => {
@@ -306,7 +306,7 @@ describe("metric tiles", () => {
       powActive: true,
     });
     const tile = screen.getByTestId("tile-mining-rewards");
-    expect(within(tile).getByText("16.6 LGO")).toBeInTheDocument();
+    expect(within(tile).getByText("16.6 TestToken")).toBeInTheDocument();
     expect(within(tile).getByText("2 sent · 1 settling")).toBeInTheDocument();
     expect(within(tile).getByLabelText("active")).toBeInTheDocument();
   });

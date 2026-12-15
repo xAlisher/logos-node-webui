@@ -117,7 +117,7 @@
   { "id": "transfer-node-off-banner", "view": "Transfer", "kind": "state", "desc": "Node-off banner", "actionType": "display" },
   { "id": "transfer-from-combo", "view": "Transfer", "kind": "action", "desc": "From-account combo (rich account-summary delegate)", "actionType": "input" },
   { "id": "transfer-to-field", "view": "Transfer", "kind": "action", "desc": "To field (64-hex recipient key)", "actionType": "input" },
-  { "id": "transfer-amount-field", "view": "Transfer", "kind": "action", "desc": "Amount (LGO) field with locale-aware numeric validator", "actionType": "input" },
+  { "id": "transfer-amount-field", "view": "Transfer", "kind": "action", "desc": "Amount (TestToken) field with locale-aware numeric validator", "actionType": "input" },
   { "id": "transfer-available-hint", "view": "Transfer", "kind": "state", "desc": "'Available: X' balance hint for selected source", "actionType": "display" },
   { "id": "transfer-overbalance", "view": "Transfer", "kind": "state", "desc": "'More than this account holds.' over-balance error (red)", "actionType": "display" },
   { "id": "transfer-send-button", "view": "Transfer", "kind": "action", "desc": "Send button (transferFunds); gated on node+from+to+amount+not-over", "actionType": "button" },

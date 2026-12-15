@@ -251,7 +251,7 @@ node-gated; each panel shows its own node-off banner.)
 - **Purpose:** send funds between keys.
 - **Data:** `accountRows` (label/address/balance).
 - **Actions:** **From** combo (`LogosComboBox`, rich account summary delegate);
-  **To** text field (64-hex recipient); **Amount (LGO)** text field (locale-aware
+  **To** text field (64-hex recipient); **Amount (TestToken)** text field (locale-aware
   numeric validator); **Send** button.
 - **Validation/state:** "Available: X" shown; "More than this account holds."
   (over-balance, red); Send disabled unless node running + from set + to set +

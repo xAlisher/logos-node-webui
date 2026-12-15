@@ -9,7 +9,7 @@ const ACC: WalletAccount = {
   address: "a".repeat(64),
   name: "Acct A",
   roleLabel: "Mining / claim key",
-  balance: "5000000000", // 5 LGO
+  balance: "5000000000", // 5 TestToken
   notes: {},
 };
 
@@ -55,7 +55,7 @@ test("renders a row per account: name, role, address, formatted balance + copy",
   expect(list).toHaveTextContent("Acct A");
   expect(list).toHaveTextContent("Mining / claim key");
   expect(list).toHaveTextContent("a".repeat(64));
-  expect(list.textContent).toMatch(/5\s*LGO/);
+  expect(list.textContent).toMatch(/5\s*TestToken/);
   expect(screen.getByRole("button", { name: "Copy address" })).toBeInTheDocument();
 });
 
