@@ -185,6 +185,15 @@ describe("hero chrome", () => {
     expect(screen.getByTestId("hero-uptime")).toHaveTextContent("1h 1m");
   });
 
+  test("the page's connection time is not shown as the node's uptime", () => {
+    // The node API does not report its own uptime; the counter starts when this page connects.
+    renderModel({ ...ONLINE, uptimeSeconds: 4 });
+    const el = screen.getByTestId("hero-uptime");
+    expect(el).toHaveTextContent("Connected for 4s");
+    expect(el).not.toHaveTextContent(/uptime/i);
+    expect(el).toHaveAttribute("title", expect.stringMatching(/since this page connected/i));
+  });
+
   test("status info button opens the Status info dialog", async () => {
     renderModel(ONLINE);
     await userEvent.click(screen.getByTestId("status-info-button"));
@@ -225,7 +234,7 @@ describe("metric tiles", () => {
   test("Stake: formatted total + single-address caption and copy", () => {
     renderModel({ ...ONLINE, stakeTotal: "1500000000", stakeNoteCount: 2, stakeAddresses: ["abcdef1234567890wxyz"] });
     const tile = screen.getByTestId("tile-stake");
-    expect(within(tile).getByText("1.5 TestToken")).toBeInTheDocument();
+    expect(tile.querySelector(".stat-tile__value")).toHaveTextContent("1.5 TestToken");
     expect(within(tile).getByText(/2 notes/)).toBeInTheDocument();
     expect(within(tile).getByText(/abcdef…wxyz/)).toBeInTheDocument();
     expect(within(tile).getByRole("button", { name: /Copy Stake/ })).toBeInTheDocument();
@@ -234,8 +243,17 @@ describe("metric tiles", () => {
   test("Stake: reported zero shows '0 TestToken' + 'Nothing has aged yet'", () => {
     renderModel({ ...ONLINE, stakeTotal: "0", stakeNoteCount: 0 });
     const tile = screen.getByTestId("tile-stake");
-    expect(within(tile).getByText("0 TestToken")).toBeInTheDocument();
+    expect(tile.querySelector(".stat-tile__value")).toHaveTextContent("0 TestToken");
     expect(within(tile).getByText("Nothing has aged yet")).toBeInTheDocument();
+  });
+
+  test("Stake: the unit is set apart so a long amount is not cut off", () => {
+    renderModel({ ...ONLINE, stakeTotal: "13888322787", stakeNoteCount: 1005, stakeAddresses: ["a", "b", "c"] });
+    const tile = screen.getByTestId("tile-stake");
+    const value = tile.querySelector(".stat-tile__value") as HTMLElement;
+    expect(value).toHaveTextContent("13.888322787 TestToken");
+    expect(value.getAttribute("title")?.replace(/\u00a0/g, " ")).toBe("13.888322787 TestToken");
+    expect(within(value).getByText("TestToken")).toHaveClass("stat-tile__unit");
   });
 
   test("Stake: dash when nothing is reported at all", () => {
@@ -246,7 +264,7 @@ describe("metric tiles", () => {
   test("Earned: total + voucher-count caption", () => {
     renderModel({ ...ONLINE, earnedTotal: "2000000000", earnedClaimCount: 3 });
     const tile = screen.getByTestId("tile-earned");
-    expect(within(tile).getByText("2 TestToken")).toBeInTheDocument();
+    expect(tile.querySelector(".stat-tile__value")).toHaveTextContent("2 TestToken");
     expect(within(tile).getByText("3 vouchers")).toBeInTheDocument();
   });
 
@@ -306,7 +324,7 @@ describe("metric tiles", () => {
       powActive: true,
     });
     const tile = screen.getByTestId("tile-mining-rewards");
-    expect(within(tile).getByText("16.6 TestToken")).toBeInTheDocument();
+    expect(tile.querySelector(".stat-tile__value")).toHaveTextContent("16.6 TestToken");
     expect(within(tile).getByText("2 sent · 1 settling")).toBeInTheDocument();
     expect(within(tile).getByLabelText("active")).toBeInTheDocument();
   });

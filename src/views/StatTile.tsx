@@ -7,6 +7,7 @@ import type { CSSProperties, ReactNode } from "react";
 
 import { Card, CopyButton } from "../ds";
 import type { InfoTopic } from "./infoContent";
+import { SYMBOL } from "./units";
 import "./StatTile.css";
 
 export interface StatTileProps {
@@ -47,6 +48,19 @@ export function StatTile({
   testId,
 }: StatTileProps) {
   const style = valueColorVar ? ({ color: valueColorVar } as CSSProperties) : undefined;
+  // An amount ("13.888322787 TestToken"): the unit is set apart, smaller, and drops to its
+  // own line when the tile is too narrow, so the figure is never cut off.
+  const unitMatch = typeof value === "string" ? /^(.+?)[ \u00a0](\S+)$/.exec(value) : null;
+  const shown: ReactNode =
+    unitMatch && unitMatch[2] === SYMBOL ? (
+      <>
+        <span className="stat-tile__figure">{unitMatch[1]}</span>{" "}
+        <span className="stat-tile__unit">{SYMBOL}</span>
+      </>
+    ) : (
+      value
+    );
+  const valueTitle = typeof value === "string" ? value : undefined;
   return (
     <Card
       className={["stat-tile", dim && "stat-tile--dim", warning && "stat-tile--warning"]
@@ -68,8 +82,12 @@ export function StatTile({
       </div>
 
       <div className="stat-tile__value-row">
-        <span className="stat-tile__value" style={style}>
-          {value}
+        <span
+          className={unitMatch && unitMatch[2] === SYMBOL ? "stat-tile__value stat-tile__value--amount" : "stat-tile__value"}
+          style={style}
+          title={valueTitle}
+        >
+          {shown}
         </span>
         {copyValue ? <CopyButton value={copyValue} title={`Copy ${label}`} /> : null}
       </div>
