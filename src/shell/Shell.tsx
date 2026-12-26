@@ -36,7 +36,8 @@ import type { LeaderClaimVouchers } from "../api/endpoints";
 import { startMining as apiStartMining, stopMining as apiStopMining } from "../api/endpoints";
 import { registerParity } from "../test/parity";
 
-import { useCapabilities } from "../deploy/capabilities";
+import { canWrite, useCapabilities } from "../deploy/capabilities";
+import { ReadOnlyNotice } from "./ReadOnlyNotice";
 import { ChainFooter } from "./ChainFooter";
 import { useGracefulShutdown } from "./gracefulShutdown";
 import { Header } from "./Header";
@@ -178,6 +179,7 @@ export function Shell({
 
   // ---- Node control handlers (wired to the mutations) ----------------------
   async function handleFund() {
+    if (!canWrite(caps)) return; // read-only server: the button is disabled too
     try {
       if (model.miningActive) await (deps.stopMining ?? apiStopMining)();
       else await (deps.startMining ?? apiStartMining)();
@@ -285,6 +287,7 @@ export function Shell({
       <Header
         miningActive={model.miningActive}
         fundEnabled={computeFundEnabled(model)}
+        writable={canWrite(caps)}
         canStart={canStart}
         canStop={canStop}
         stopping={isStopping(model)}
@@ -295,6 +298,7 @@ export function Shell({
         onStop={() => void handleStop()}
         onRequestUpgrade={() => setUpgradeOpen(true)}
       />
+      <ReadOnlyNotice />
 
       <TabBar tabs={TABS} activeKey={activeKey} onSelect={setActiveKey} />
 

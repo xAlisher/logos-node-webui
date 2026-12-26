@@ -18,6 +18,7 @@ import { CopyButton } from "../ds/CopyButton";
 import { Select } from "../ds/Select";
 import { TextField } from "../ds/TextField";
 import { Toast } from "../ds/Toast";
+import { canWrite, useCapabilities } from "../deploy/capabilities";
 import { NodeOffNotice, type NoticeSeverity } from "../shell/NodeOffNotice";
 import { registerParity } from "../test/parity";
 import { BASE58, HEX64, SYMBOL, format, isAmountInput, normalizeInput, sumLepta } from "./units";
@@ -110,6 +111,7 @@ export function ChannelDepositView({
   onReset,
 }: ChannelDepositViewProps) {
   const [step, setStep] = useState(0);
+  const writable = canWrite(useCapabilities());
   const [selectedAddress, setSelectedAddress] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [channelId, setChannelId] = useState("");
@@ -496,7 +498,7 @@ export function ChannelDepositView({
         {step === 2 && (
           <Button
             variant="primary"
-            disabled={!nodeRunning}
+            disabled={!nodeRunning || !writable}
             onClick={submit}
             data-testid="deposit-confirm-submit"
           >

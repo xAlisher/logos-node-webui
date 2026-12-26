@@ -80,6 +80,7 @@
 }
 .wallet-accounts__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-medium);
@@ -88,6 +89,7 @@
   border-radius: var(--radius-medium);
 }
 .wallet-accounts__id {
+  flex: 1 1 160px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -112,10 +114,13 @@
   display: flex;
   align-items: center;
   gap: var(--space-small);
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
 }
 .wallet-accounts__balance {
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 /* --- Transfer --- */
@@ -283,4 +288,22 @@
 .wallet-deposit__submitting {
   text-align: center;
   color: var(--text-secondary);
+}
+
+/* Phone width: the section nav moves above the panel as a row, so the panel gets the
+   full width instead of what's left beside a 160px column. */
+@media (max-width: 600px) {
+  .wallet-view {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wallet-nav {
+    flex-direction: row;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .wallet-nav__item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
 }

@@ -3,7 +3,7 @@
 // row (with an optional copy button and an "active" dot). Each tile's info button opens
 // the shared InfoDialog on its topic.
 
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 
 import { Card, CopyButton } from "../ds";
 import type { InfoTopic } from "./infoContent";
@@ -49,12 +49,13 @@ export function StatTile({
 }: StatTileProps) {
   const style = valueColorVar ? ({ color: valueColorVar } as CSSProperties) : undefined;
   // An amount ("13.888322787 TestToken"): the unit is set apart, smaller, and drops to its
-  // own line when the tile is too narrow, so the figure is never cut off.
+  // own line when the tile is too narrow, so the figure is never cut off. A figure that is
+  // itself wider than the tile ("13,888,336.675322788") may break after a "," or ".".
   const unitMatch = typeof value === "string" ? /^(.+?)[ \u00a0](\S+)$/.exec(value) : null;
   const shown: ReactNode =
     unitMatch && unitMatch[2] === SYMBOL ? (
       <>
-        <span className="stat-tile__figure">{unitMatch[1]}</span>{" "}
+        <span className="stat-tile__figure">{breakable(unitMatch[1])}</span>{" "}
         <span className="stat-tile__unit">{SYMBOL}</span>
       </>
     ) : (
@@ -103,4 +104,16 @@ export function StatTile({
       ) : null}
     </Card>
   );
+}
+
+/** "13,888,336.675322788" with a line-break opportunity after each "," and ".". */
+function breakable(figure: string): ReactNode {
+  const parts = figure.split(/(?<=[,.])/);
+  if (parts.length < 2) return figure;
+  return parts.map((p, i) => (
+    <Fragment key={i}>
+      {p}
+      {i < parts.length - 1 ? <wbr /> : null}
+    </Fragment>
+  ));
 }

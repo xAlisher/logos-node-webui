@@ -16,6 +16,7 @@ import { Modal } from "../ds/Modal";
 import { Select } from "../ds/Select";
 import { TextField } from "../ds/TextField";
 import { Toast } from "../ds/Toast";
+import { canWrite, useCapabilities } from "../deploy/capabilities";
 import { NodeOffNotice, type NoticeSeverity } from "../shell/NodeOffNotice";
 import { registerParity } from "../test/parity";
 import { SYMBOL, canonical, compareLepta, format, isAmountInput, normalizeInput, toLepta } from "./units";
@@ -62,6 +63,7 @@ export function TransferView({
   const [to, setTo] = useState("");
   const [amount, setAmount] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const writable = canWrite(useCapabilities());
 
   const fromAccount = accounts.find((a) => a.address === from) ?? null;
   const fromBalance = fromAccount ? fromAccount.balance : "";
@@ -71,6 +73,7 @@ export function TransferView({
   const availableHint = format(fromBalance);
 
   const canSend =
+    writable &&
     nodeRunning &&
     from.trim().length > 0 &&
     to.trim().length > 0 &&
@@ -83,6 +86,7 @@ export function TransferView({
 
   const confirmSend = () => {
     setConfirmOpen(false);
+    if (!writable) return;
     onTransfer(from.trim(), to.trim(), canonical(amountLepta));
   };
 

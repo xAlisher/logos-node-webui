@@ -6,6 +6,7 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
 }
 
 .blocks-view__frame {
@@ -16,6 +17,13 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
+  /* The fixed-width columns need ~680px: below that the table scrolls sideways inside
+     its card instead of pushing the whole page wider than the screen. */
+  overflow-x: auto;
+}
+.blocks-view__header,
+.blocks-view__list {
+  min-width: 680px;
 }
 
 .blocks-view__header {

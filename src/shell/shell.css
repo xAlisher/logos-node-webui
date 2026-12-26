@@ -67,8 +67,16 @@
   gap: var(--space-tiny);
   padding: 0 var(--space-xlarge);
   border-bottom: var(--border-width) solid var(--border-subtle);
+  /* Six tabs don't fit a phone: the bar scrolls sideways on its own, the page doesn't. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.shell-tabbar::-webkit-scrollbar {
+  display: none;
 }
 .shell-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: var(--space-medium) var(--space-large);
   border: none;
   border-bottom: 2px solid transparent;
@@ -191,4 +199,15 @@
   background: var(--background-secondary);
   color: var(--text-tertiary);
   font-size: var(--text-secondary-size);
+}
+
+/* ---- Read-only notice (server started without WRITE=1) ---- */
+.read-only-notice {
+  margin: var(--space-medium) var(--space-xlarge) 0;
+  padding: var(--space-medium) var(--space-large);
+  border-radius: var(--radius-medium);
+  border: var(--border-width) solid var(--border-hairline);
+  background: var(--background-muted);
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
