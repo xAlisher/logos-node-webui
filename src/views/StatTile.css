@@ -68,6 +68,21 @@
   white-space: nowrap;
 }
 
+.stat-tile__value--amount {
+  white-space: normal;
+}
+
+.stat-tile__figure {
+  white-space: nowrap;
+}
+
+.stat-tile__unit {
+  white-space: nowrap;
+  font-size: var(--text-primary);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
 .stat-tile__caption-row {
   display: flex;
   align-items: center;

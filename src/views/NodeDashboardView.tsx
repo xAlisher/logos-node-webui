@@ -230,8 +230,12 @@ export function NodeDashboardView({ model: override }: NodeDashboardViewProps) {
 
           <div className="dashboard__hero-side">
             {showUptime && (
-              <span className="dashboard__hero-uptime" data-testid="hero-uptime">
-                Uptime: {uptimeText(m.uptimeSeconds)}
+              <span
+                className="dashboard__hero-uptime"
+                data-testid="hero-uptime"
+                title="Since this page connected to the node. The node's API does not report its own uptime."
+              >
+                Connected for {uptimeText(m.uptimeSeconds)}
               </span>
             )}
             {display.sub.length > 0 && (
