@@ -1,6 +1,7 @@
 name: ci
 
-# Every PR and push to master: unit tests, lint, production build.
+# Every PR and push to master: unit tests, serve.py tests, lint, production build, and the
+# overflow guard (built app, mocked node, 1280/700/390).
 on:
   pull_request:
   push:
@@ -17,5 +18,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vitest run
+      - name: serve.py tests (read-only by default)
+        run: python3 -m unittest discover -s deploy -p 'test_*.py' -v
       - run: npm run lint
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Overflow guard (Playwright, built app, mocked node)
+        run: npx playwright test -c playwright.overflow.config.ts

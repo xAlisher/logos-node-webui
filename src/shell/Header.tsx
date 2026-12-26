@@ -54,6 +54,12 @@ export interface HeaderProps {
    * hides the button — the node's lifecycle is managed by its host. (default true)
    */
   showRunButton?: boolean;
+  /**
+   * False when the server is read-only (or hasn't said yet): Fund / Stop Mining is
+   * disabled whatever the node state. The shell shows the reason once, under the header.
+   * (default true)
+   */
+  writable?: boolean;
 
   onFund?: () => void;
   onStart?: () => void;
@@ -71,6 +77,7 @@ export function Header({
   stoppingSeconds = 0,
   startWouldUpgrade = false,
   showRunButton = true,
+  writable = true,
   onFund,
   onStart,
   onStop,
@@ -110,7 +117,7 @@ export function Header({
           from this top-right corner.) */}
       <Button
         data-testid="header-fund-button"
-        disabled={!fundEnabled}
+        disabled={!fundEnabled || !writable}
         onClick={onFund}
       >
         {miningActive ? "Stop Mining" : "Fund"}

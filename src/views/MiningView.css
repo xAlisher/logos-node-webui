@@ -200,12 +200,14 @@
 /* --- Manual claim ------------------------------------------------------- */
 .mining-manual {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-small);
 }
 
 .mining-manual__combo {
-  flex: 1 1 auto;
+  /* Wide enough for "Let the node choose"; on a phone Claim wraps below instead. */
+  flex: 1 1 220px;
   min-width: 0;
 }
 

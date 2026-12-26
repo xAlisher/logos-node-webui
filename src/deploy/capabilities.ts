@@ -24,6 +24,20 @@ export interface Capabilities {
   fileSystem: boolean;
   /** The node process's CPU / RAM / disk are sampled and reported (native only). */
   resourceSampling: boolean;
+  /**
+   * Whether this page may change the node (send, mine, claim, auto-claim, deposit).
+   * "on": allowed. "off": the server is read-only (serve.py without WRITE=1), so every
+   * mutating control is disabled and the shell says why. "pending": the server's answer
+   * hasn't arrived yet, so controls stay disabled (fail closed) but nothing is claimed.
+   */
+  writes: WriteMode;
+}
+
+export type WriteMode = "on" | "off" | "pending";
+
+/** True only when the server said writes are allowed. */
+export function canWrite(caps: Capabilities): boolean {
+  return caps.writes === "on";
 }
 
 /** Desktop app: full control. The default so tests/replica render everything. */
@@ -31,6 +45,7 @@ export const NATIVE_CAPS: Capabilities = {
   nodeLifecycle: true,
   fileSystem: true,
   resourceSampling: true,
+  writes: "on",
 };
 
 /** HTTP-only (DAppNode package / any web serve): only what the node API exposes. */
@@ -38,6 +53,7 @@ export const WEB_CAPS: Capabilities = {
   nodeLifecycle: false,
   fileSystem: false,
   resourceSampling: false,
+  writes: "on",
 };
 
 const CapabilitiesContext = createContext<Capabilities>(NATIVE_CAPS);

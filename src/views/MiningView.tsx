@@ -29,6 +29,7 @@ import {
   type TimeInfo,
 } from "../api/endpoints";
 import { Button, Card, Modal, Select, Switch, Toast } from "../ds";
+import { canWrite, useCapabilities } from "../deploy/capabilities";
 import { NodeOffNotice } from "../shell/NodeOffNotice";
 import { registerParity } from "../test/parity";
 import { NO_CAP_THRESHOLD, type PowAccount } from "./onboardingTypes";
@@ -161,6 +162,7 @@ export function MiningView({
 }: MiningViewProps) {
   const nodeRunning = nodeOffReason === "";
 
+  const writable = canWrite(useCapabilities());
   const [status, setStatus] = useState<PowStatus | null>(null);
   const [claimable, setClaimable] = useState<PowRewardsClaimable | null>(null);
   const [claimableError, setClaimableError] = useState<string>("");
@@ -291,6 +293,7 @@ export function MiningView({
   // can only be turned off then. A module without pow_status reports no targets
   // at all, which is not the same as having none.
   const autoClaimEnabled =
+    writable &&
     nodeRunning &&
     (online || powStatusKnown) &&
     (autoClaimArmed || !powStatusKnown || targets.length > 0);
@@ -306,6 +309,7 @@ export function MiningView({
   const applyAutoClaim = useCallback(
     async (enable: boolean) => {
       setConfirm(null);
+      if (!writable) return;
       setAutoClaimBusy(true);
       try {
         if (enable) await startAutoClaim();
@@ -320,12 +324,13 @@ export function MiningView({
         setAutoClaimBusy(false);
       }
     },
-    [loadStatus],
+    [loadStatus, writable],
   );
 
   const doClaim = useCallback(
     async (address: string) => {
       setConfirm(null);
+      if (!writable) return;
       setClaimBusy(true);
       setClaimResult(null);
       try {
@@ -345,7 +350,7 @@ export function MiningView({
         setClaimBusy(false);
       }
     },
-    [loadClaimable],
+    [loadClaimable, writable],
   );
 
   const accountOptions = accounts.map((a) => ({
@@ -357,7 +362,7 @@ export function MiningView({
   const historyLoading = claims === null;
   const historyEmpty = !historyLoading && shownClaims.length === 0;
 
-  const canClaim = nodeRunning && !claimBusy && claimableTickets > 0;
+  const canClaim = writable && nodeRunning && !claimBusy && claimableTickets > 0;
   const nodeOff = !nodeRunning;
 
   const slotDate = (slot?: number): string => {

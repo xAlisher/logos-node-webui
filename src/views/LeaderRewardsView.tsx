@@ -22,6 +22,7 @@ import {
   type TimeInfo,
 } from "../api/endpoints";
 import { Button, Card, CopyButton, HashRow, Modal, Switch, Toast } from "../ds";
+import { canWrite, useCapabilities } from "../deploy/capabilities";
 import { NodeOffNotice } from "../shell/NodeOffNotice";
 import { registerParity } from "../test/parity";
 import type { NodeViewProps } from "./types";
@@ -105,6 +106,7 @@ export function LeaderRewardsView({
   onOpenInExplorer,
 }: LeaderRewardsViewProps) {
   const nodeOff = nodeOffReason !== "";
+  const writable = canWrite(useCapabilities());
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>("");
@@ -152,6 +154,7 @@ export function LeaderRewardsView({
   const doClaim = useCallback(async () => {
     setConfirmOpen(false);
     setVoucherDialogOpen(false);
+    if (!writable) return;
     setClaiming(true);
     setResult(null);
     try {
@@ -179,7 +182,7 @@ export function LeaderRewardsView({
     } finally {
       setClaiming(false);
     }
-  }, [vouchers, voucherCount, load]);
+  }, [vouchers, voucherCount, load, writable]);
 
   const shownHistory = pendingOnly ? history.filter((h) => h.pending) : history;
 
@@ -201,7 +204,7 @@ export function LeaderRewardsView({
         <Button
           variant="primary"
           data-testid="rewards-claim-button"
-          disabled={nodeOff || !hasVouchers || claiming}
+          disabled={!writable || nodeOff || !hasVouchers || claiming}
           onClick={() => setConfirmOpen(true)}
         >
           {claiming ? "Claiming…" : "Claim"}
@@ -404,7 +407,7 @@ export function LeaderRewardsView({
           <Button
             variant="primary"
             data-testid="dialog-voucher-claim"
-            disabled={!hasVouchers || claiming}
+            disabled={!writable || !hasVouchers || claiming}
             onClick={() => {
               setVoucherDialogOpen(false);
               setConfirmOpen(true);

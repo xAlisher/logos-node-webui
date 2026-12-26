@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx vitest run
+      - name: serve.py tests (read-only by default)
+        run: python3 -m unittest discover -s deploy -p 'test_*.py' -v
       - name: Package
         run: scripts/package.sh "${GITHUB_REF_NAME#v}"
       - name: Smoke test the tarball
@@ -28,6 +30,9 @@ jobs:
           (HOST=127.0.0.1 PORT=8099 ./run.sh &) ; sleep 2
           curl -sf http://127.0.0.1:8099/ | grep -q '<div id="root">'
           curl -sf -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8099/wallet
+          # Read-only by default: config says so and a write never reaches the node.
+          curl -sf http://127.0.0.1:8099/webui/config | grep -q '"readOnly": true'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X PUT http://127.0.0.1:8099/api/pow/mining/start)" = 403
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

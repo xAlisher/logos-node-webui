@@ -73,7 +73,8 @@
 }
 
 .stat-tile__figure {
-  white-space: nowrap;
+  /* Digits never break on their own; <wbr> after "," and "." are the only break points. */
+  white-space: normal;
 }
 
 .stat-tile__unit {

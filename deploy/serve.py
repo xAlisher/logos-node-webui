@@ -6,9 +6,14 @@ else is a static file with SPA fallback to index.html. Stdlib only, so it runs o
 CLI node box without Docker or nginx. Streams responses (SSE endpoints stay live).
 
   python3 serve.py --dist ./dist --node http://127.0.0.1:8080 --host 100.x.y.z --port 8095
+
+Read-only by default: only GET/HEAD reach the node, so nobody who can open the page can send
+funds, mine or claim. Pass --write (or set WRITE=1) to forward POST/PUT/DELETE/PATCH too.
+GET /webui/config tells the UI which mode it is in: {"readOnly": true|false}.
 """
 import argparse
 import http.client
+import json
 import os
 import urllib.parse
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -28,7 +33,12 @@ def cross_origin(origin, host):
     return urllib.parse.urlsplit(origin).netloc.lower() != (host or "").lower()
 
 
-def make_handler(dist, node):
+def env_write():
+    """WRITE=1 (or true/yes/on) turns writes on; anything else, or unset, keeps read-only."""
+    return os.environ.get("WRITE", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def make_handler(dist, node, write=False):
     up = urllib.parse.urlsplit(node)
 
     class Handler(SimpleHTTPRequestHandler):
@@ -44,7 +54,27 @@ def make_handler(dist, node):
                 self.send_header("Cache-Control", "no-cache")
             super().end_headers()
 
+        def _json(self, status, obj):
+            data = json.dumps(obj).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+
+        def _refuse_write(self):
+            # Drain the body so the connection stays sane, then refuse without touching the node.
+            n = int(self.headers.get("Content-Length") or 0)
+            if n:
+                self.rfile.read(n)
+            self._json(403, {"error": "read_only"})
+
         def _proxy(self):
+            if self.command not in ("GET", "HEAD") and not write:
+                self._refuse_write()
+                return
             if cross_origin(self.headers.get("Origin"), self.headers.get("Host")):
                 self.send_error(403, "cross-origin request refused")
                 return
@@ -86,17 +116,38 @@ def make_handler(dist, node):
                 self.path = "/index.html"
             super().do_GET()
 
+        def _config(self):
+            return urllib.parse.urlsplit(self.path).path == "/webui/config"
+
         def do_GET(self):
-            self._proxy() if self.path.startswith("/api/") else self._static()
+            if self._config():
+                self._json(200, {"readOnly": not write})
+            elif self.path.startswith("/api/"):
+                self._proxy()
+            else:
+                self._static()
 
         def do_HEAD(self):
-            self._proxy() if self.path.startswith("/api/") else super().do_HEAD()
+            if self._config():
+                self._json(200, {"readOnly": not write})
+            elif self.path.startswith("/api/"):
+                self._proxy()
+            else:
+                super().do_HEAD()
 
         def do_POST(self):
             self._proxy() if self.path.startswith("/api/") else self.send_error(405)
 
         do_PUT = do_POST
         do_DELETE = do_POST
+        do_PATCH = do_POST
+        def do_OPTIONS(self):
+            # CORS preflight is never forwarded: the UI is same-origin and needs none. Read-only
+            # refuses it like any write; with writes on it is simply not allowed.
+            if self.path.startswith("/api/") and not write:
+                self._refuse_write()
+            else:
+                self.send_error(405)
 
     return Handler
 
@@ -107,10 +158,14 @@ def main():
     ap.add_argument("--node", default="http://127.0.0.1:8080")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8095)
+    ap.add_argument("--write", action="store_true",
+                    help="forward writes (send, mine, claim) to the node; default read-only. Same as WRITE=1")
     a = ap.parse_args()
-    srv = ThreadingHTTPServer((a.host, a.port), make_handler(os.path.abspath(a.dist), a.node))
+    write = a.write or env_write()
+    srv = ThreadingHTTPServer((a.host, a.port), make_handler(os.path.abspath(a.dist), a.node, write))
     srv.daemon_threads = True
-    print(f"web UI on http://{a.host}:{a.port} -> node {a.node}", flush=True)
+    mode = "writes ON" if write else "read-only (set WRITE=1 to send, mine or claim)"
+    print(f"web UI on http://{a.host}:{a.port} -> node {a.node}, {mode}", flush=True)
     srv.serve_forever()
 
 
